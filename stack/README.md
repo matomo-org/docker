@@ -40,7 +40,7 @@ Utwórz je przed wdrożeniem w Portainerze (Secrets → + Add secret, typ `Text`
 
 1. Utwórz dwa sekrety.
 2. Portainer → Stacks → Add stack → Deployment method **Git**.
-3. Repository: `https://github.com/marcinkuk/docker.git`
+3. Repository: `https://github.com/marcinkuk/matomo.git`
 4. Branch: `matomo-stack`
 5. Build path: `/stack`
 6. W sekcji **Environment variables** dodaj `MATOMO_HTTP_PORT` (jeśli 8080 jest zajęty).
