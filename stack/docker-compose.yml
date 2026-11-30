@@ -1,0 +1,67 @@
+name: matomo
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command: --max-allowed-packet=64MB --innodb-buffer-pool-size=256M
+    volumes:
+      - matomo-db:/var/lib/mysql
+    environment:
+      MARIADB_DATABASE: matomo
+      MARIADB_USER: matomo
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/matomo_db_root
+      MARIADB_PASSWORD_FILE: /run/secrets/matomo_db_pass
+    secrets:
+      - matomo_db_root
+      - matomo_db_pass
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 15s
+      timeout: 8s
+      retries: 20
+      start_period: 90s
+    networks:
+      - matomo-net
+
+  app:
+    image: matomo:6.0.0-apache
+    restart: unless-stopped
+    ports:
+      - "${MATOMO_HTTP_PORT:-8080}:80"
+    volumes:
+      - matomo-app:/var/www/html
+      - matomo-config:/var/www/html/config
+      - matomo-plugins:/var/www/html/plugins
+      - matomo-tmp:/var/www/html/tmp
+      - matomo-archive:/var/www/html/piwik/tmp/archive
+    environment:
+      MATOMO_DATABASE_HOST: db
+      MATOMO_DATABASE_USERNAME: matomo
+      MATOMO_DATABASE_PASSWORD_FILE: /run/secrets/matomo_db_pass
+      MATOMO_DATABASE_DBNAME: matomo
+      MATOMO_DATABASE_TABLE_PREFIX: matomo_
+    secrets:
+      - matomo_db_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - matomo-net
+
+secrets:
+  matomo_db_root:
+    external: true
+  matomo_db_pass:
+    external: true
+
+volumes:
+  matomo-db:
+  matomo-app:
+  matomo-config:
+  matomo-plugins:
+  matomo-tmp:
+  matomo-archive:
+
+networks:
+  matomo-net:
