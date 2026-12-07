@@ -1,0 +1,10 @@
+# Advisory configuration for imgaudit. Findings are reported but never fail CI.
+fail-on: none
+
+# The Matomo image published by this repository is the project's own artifact,
+# so its tags and platforms are not audited here.
+ignore-images:
+  - matomo
+  - matomo:*
+  - library/matomo*
+  - docker.io/library/matomo*
